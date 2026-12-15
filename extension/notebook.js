@@ -442,11 +442,19 @@ function makeRules(m,withOutput=true,shadow=false) {
     }
     ${syntax}
     ${semantic}
-    ${marker('font')} :is(.monaco-editor .view-lines,.monaco-editor .view-line,.monaco-editor .view-line span,
-      .monaco-editor .line-numbers,.lazy-virtualized,.lazy-virtualized pre,.lazy-virtualized span,.cm-editor .cm-content) {
-      font-family:${m.font} !important; font-variant-ligatures:none !important;
-      font-size-adjust:ch-width var(--pfc-advance,0.6) !important;
+    ${marker('font')} :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-virtualized .monaco-colorized,.cm-editor .cm-content) {
+      --pfc-column:1ch !important;
     }
+    ${marker('font')} .monaco-editor .view-lines:is([style*="letter-spacing: 0px"],[style*="letter-spacing:0px"],[style*="letter-spacing: normal"]) :is(.view-line,.view-line span),
+    ${marker('font')} .monaco-editor .view-lines:not([style*="letter-spacing"]) :is(.view-line,.view-line span),
+    ${marker('font')} :is(.lazy-virtualized span,.cm-editor .cm-content .cm-line) {
+      font-family:${m.font} !important;
+      font-variant-ligatures:none !important;
+      font-feature-settings:"liga" 0,"calt" 0 !important;
+      font-kerning:none !important;
+      letter-spacing:calc(var(--pfc-column) - 1ch) !important;
+    }
+    ${marker('font')} .monaco-editor .line-numbers {font-family:${m.font} !important;}
     ${marker('space')} :is(.notebook-cell-list,.notebook-content,#notebook-container,colab-notebook) .cell {margin-block:${m.space} !important;}
 
     .monaco-editor .selected-text,.cm-editor .cm-selectionBackground {
@@ -501,7 +509,7 @@ function notebookStyles(value,nativeDark,look={}){
   const localVars=new Set();
   let active=null,preview=null,model=null,notebook='',route='',routeSerial=0,storageSerial=0;
   let key='',fallback,shadow,observed=new WeakSet(),installed=false,cleanup=false,watching=false;
-  let outputKey,chain=Promise.resolve(),previewPort,profileHint,advance;
+  let outputKey,chain=Promise.resolve(),previewPort,profileHint,gridSupport;
   const page=()=>document.documentElement;
   function nativeDark(){
     const mode=page()?.getAttribute('theme');
@@ -567,7 +575,7 @@ function notebookStyles(value,nativeDark,look={}){
     localVars.clear();
     tree.disconnect();modeObserver.disconnect();observed=new WeakSet();watching=false;
     if(shadow)shadow.replaceSync('');
-    detach();key='';advance=null;
+    detach();key='';
   }
   function updateOutputs(force){
     const colors=active?.look.output?active.colors:null;
@@ -577,18 +585,18 @@ function notebookStyles(value,nativeDark,look={}){
       void ask({kind:'pfc-broadcast',colors});
     }
   }
-  function getAdvance(){
-    if(advance)return advance;
-    const el=document.querySelector('.monaco-editor .view-lines,.lazy-virtualized');
-    if(!el)return '.6';
+  // A typed length resolves 1ch in each native text layer before inheritance.
+  // Leave editor typography alone if the browser cannot preserve that metric.
+  function supportsGrid(){
+    if(gridSupport!==undefined)return gridSupport;
     try{
-      const ctx=document.createElement('canvas').getContext('2d');
-      const s=getComputedStyle(el);
-      ctx.font=s.fontSize+' '+s.fontFamily;
-      const n=ctx.measureText('0').width/parseFloat(s.fontSize);
-      if(n>.35&&n<1)advance=String(n);
-    }catch{}
-    return advance||'.6';
+      CSS.registerProperty({name:'--pfc-column',syntax:'<length>',inherits:true,initialValue:'0px'});
+      gridSupport=true;
+    }catch(error){
+      // A prior extension context can have registered it in the same document.
+      gridSupport=error.name==='InvalidModificationError';
+    }
+    return gridSupport;
   }
   const mark=(name,on)=>on?page().setAttribute('data-pfc-'+name,''):page().removeAttribute('data-pfc-'+name);
   async function render(force=false){
@@ -610,13 +618,12 @@ function notebookStyles(value,nativeDark,look={}){
     const next=JSON.stringify([colors,dark,effective.profile,look.intensity,look.font,look.spacing,look.output]);
     if(next!==key||force){
       const values=styleValues(colors,dark,effective);
-      if(look.font)values.advance=getAdvance();
       for(const [k,v] of Object.entries(values)){
         const prop='--pfc-'+k;
         if(page().style.getPropertyValue(prop)!==v)page().style.setProperty(prop,v,'important');
         localVars.add(prop);
       }
-      mark('font',!!look.font);mark('space',look.spacing!=='normal');mark('output',look.output);mark('active',true);
+      mark('font',!!look.font&&supportsGrid());mark('space',look.spacing!=='normal');mark('output',look.output);mark('active',true);
       try{
         shadow??=new CSSStyleSheet();
         shadow.replaceSync(makeRules(values,look.output,true));

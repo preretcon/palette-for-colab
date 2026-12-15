@@ -126,3 +126,10 @@ test('a document starting before its HTML element adopts the current theme once 
   t.document.append(root);t.document.dispatchEvent(new t.document.defaultView.Event('DOMContentLoaded'));
   assert.equal((await t.check()).state,'verified');assert.deepEqual(h.calls,['insert1']);
 });
+test('unsupported typed CSS properties keep the native font and still apply theme colors',async()=>{
+  const h=harness({current:{...setting('Iris'),font:'Consolas'}});
+  const t=h.tab();t.start();
+  assert.equal((await t.check()).state,'verified');
+  assert.equal(t.bg(),'#201f35');
+  assert(!t.document.documentElement.hasAttribute('data-pfc-font'));
+});

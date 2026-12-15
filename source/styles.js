@@ -108,11 +108,19 @@ function makeRules(m,withOutput=true,shadow=false) {
     }
     ${syntax}
     ${semantic}
-    ${marker('font')} :is(.monaco-editor .view-lines,.monaco-editor .view-line,.monaco-editor .view-line span,
-      .monaco-editor .line-numbers,.lazy-virtualized,.lazy-virtualized pre,.lazy-virtualized span,.cm-editor .cm-content) {
-      font-family:${m.font} !important; font-variant-ligatures:none !important;
-      font-size-adjust:ch-width var(--pfc-advance,0.6) !important;
+    ${marker('font')} :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-virtualized .monaco-colorized,.cm-editor .cm-content) {
+      --pfc-column:1ch !important;
     }
+    ${marker('font')} .monaco-editor .view-lines:is([style*="letter-spacing: 0px"],[style*="letter-spacing:0px"],[style*="letter-spacing: normal"]) :is(.view-line,.view-line span),
+    ${marker('font')} .monaco-editor .view-lines:not([style*="letter-spacing"]) :is(.view-line,.view-line span),
+    ${marker('font')} :is(.lazy-virtualized span,.cm-editor .cm-content .cm-line) {
+      font-family:${m.font} !important;
+      font-variant-ligatures:none !important;
+      font-feature-settings:"liga" 0,"calt" 0 !important;
+      font-kerning:none !important;
+      letter-spacing:calc(var(--pfc-column) - 1ch) !important;
+    }
+    ${marker('font')} .monaco-editor .line-numbers {font-family:${m.font} !important;}
     ${marker('space')} :is(.notebook-cell-list,.notebook-content,#notebook-container,colab-notebook) .cell {margin-block:${m.space} !important;}
 
     .monaco-editor .selected-text,.cm-editor .cm-selectionBackground {

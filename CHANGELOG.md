@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1
+
+- Fixed horizontal cursor drift after a font change or when a cell loads after the theme. Each editor now keeps its original column width across font sizes.
+- Monaco editors with nonzero letter spacing keep their original code font. Browsers without typed CSS custom properties keep native editor typography.
+- Added a Chromium regression test for caret positions and mouse clicks on long lines.
+
 ## 3.0.0
 
 ### Added

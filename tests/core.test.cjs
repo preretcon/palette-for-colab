@@ -96,7 +96,7 @@ test('packaged document CSS is gated, current and uses populated properties',()=
   const css=read('notebook.css');
   assert.equal(css,documentRules());
   const m=styleValues(catalog[0].colors,true,{spacing:'compact',font:'Consolas'});
-  for(const [,name] of css.matchAll(/var\(--pfc-([a-z0-9]+)/ig))assert(name in m||name==='advance',name);
+  for(const [,name] of css.matchAll(/var\(--pfc-([a-z0-9]+)/ig))assert(name in m||name==='column',name);
   assert(!css.includes('undefined'));
   assert.equal(m.space,'3px');assert.match(m.font,/Consolas/);
   for(const [,selectors] of css.matchAll(/([^{}]+)\{[^{}]*\}/g)){
@@ -135,4 +135,11 @@ test('open shadow roots get explicit widget and typography hooks, disabled outpu
   assert(css.includes(':host(colab-static-output-renderer)'));
   assert(!makeRules(values,false,true).includes('dataframe'));
   assert(!documentRules().includes(':host'));
+});
+test('font switching derives each column from its native layer without a guessed width',()=>{
+  const css=documentRules();
+  assert.match(css,/--pfc-column:1ch !important/);
+  assert.match(css,/letter-spacing:calc\(var\(--pfc-column\) - 1ch\)/);
+  assert.doesNotMatch(css,/font-size-adjust|pfc-advance/);
+  assert.doesNotMatch(read('notebook.js'),/getAdvance\(|measureText\(/);
 });

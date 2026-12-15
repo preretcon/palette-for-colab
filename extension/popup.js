@@ -123,7 +123,7 @@
     for(const id of ['auto','output','live'])$(id).checked=state[id];
     if(page==='editor')fillLists();
     for(const id of ['font','spacing','intensity','profile','light','dark'])selectValue($(id),state[id]);
-    $('tip').textContent=state.font?'Uses locally installed fonts. Restore Colab default if the cursor drifts.':
+    $('tip').textContent=state.font?'Uses local fonts. Custom letter spacing keeps the native editor font.':
       state.pins[key]?'This notebook is pinned. Unpin it to follow system changes.':
       'System mode follows your device. Picking a global theme returns to manual mode.';
     filterRows(reveal);paint(chosen());

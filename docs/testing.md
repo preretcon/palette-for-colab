@@ -14,3 +14,14 @@ The automated suite uses a simulated DOM and browser APIs. It covers the theme c
 The example uses synthetic data. It requires pandas, Matplotlib and IPython. If ipywidgets is unavailable it displays an HTML progress bar instead. Run `npm run test:plots` to exercise the sample and render plots locally.
 
 For a simulated comparison against 2.3, pass the old extension folder as the argument to `node tests/benchmark.mjs /path/to/old/extension`. Each run alternates 60 measured pairs after ten warmup pairs, with stubbed tab and storage APIs. The result covers popup script setup and simulated DOM construction. Keep browser measurements separate.
+
+## Optional cursor regression test
+
+From the repository root, install the browser test dependencies locally. This test defaults to Microsoft Edge. To use a different local Chromium build, set CHROMIUM_PATH to its executable. Set DPR to a device scale factor such as 1.25 or 1.5 to repeat the checks.
+
+```sh
+npm install --no-save --ignore-scripts --package-lock=false playwright-core@1.53.2 monaco-editor@0.52.2
+node tests/cursor.browser.mjs
+```
+
+The test loads local Monaco with a deliberately narrow native font and the compiled extension controller and stylesheet. It simulates extension messages. It compares native and themed character positions at up to column 193 and checks the column after each mouse click. This includes late editor mounting, runtime font switches, nonzero letter spacing and restoring the default font. A live Colab test is still needed for browser extension injection and Colab-specific behavior.

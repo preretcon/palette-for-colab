@@ -8,7 +8,7 @@
   const localVars=new Set();
   let active=null,preview=null,model=null,notebook='',route='',routeSerial=0,storageSerial=0;
   let key='',fallback,shadow,observed=new WeakSet(),installed=false,cleanup=false,watching=false;
-  let outputKey,chain=Promise.resolve(),previewPort,profileHint,advance;
+  let outputKey,chain=Promise.resolve(),previewPort,profileHint,gridSupport;
   const page=()=>document.documentElement;
   function nativeDark(){
     const mode=page()?.getAttribute('theme');
@@ -74,7 +74,7 @@
     localVars.clear();
     tree.disconnect();modeObserver.disconnect();observed=new WeakSet();watching=false;
     if(shadow)shadow.replaceSync('');
-    detach();key='';advance=null;
+    detach();key='';
   }
   function updateOutputs(force){
     const colors=active?.look.output?active.colors:null;
@@ -84,18 +84,18 @@
       void ask({kind:'pfc-broadcast',colors});
     }
   }
-  function getAdvance(){
-    if(advance)return advance;
-    const el=document.querySelector('.monaco-editor .view-lines,.lazy-virtualized');
-    if(!el)return '.6';
+  // A typed length resolves 1ch in each native text layer before inheritance.
+  // Leave editor typography alone if the browser cannot preserve that metric.
+  function supportsGrid(){
+    if(gridSupport!==undefined)return gridSupport;
     try{
-      const ctx=document.createElement('canvas').getContext('2d');
-      const s=getComputedStyle(el);
-      ctx.font=s.fontSize+' '+s.fontFamily;
-      const n=ctx.measureText('0').width/parseFloat(s.fontSize);
-      if(n>.35&&n<1)advance=String(n);
-    }catch{}
-    return advance||'.6';
+      CSS.registerProperty({name:'--pfc-column',syntax:'<length>',inherits:true,initialValue:'0px'});
+      gridSupport=true;
+    }catch(error){
+      // A prior extension context can have registered it in the same document.
+      gridSupport=error.name==='InvalidModificationError';
+    }
+    return gridSupport;
   }
   const mark=(name,on)=>on?page().setAttribute('data-pfc-'+name,''):page().removeAttribute('data-pfc-'+name);
   async function render(force=false){
@@ -117,13 +117,12 @@
     const next=JSON.stringify([colors,dark,effective.profile,look.intensity,look.font,look.spacing,look.output]);
     if(next!==key||force){
       const values=styleValues(colors,dark,effective);
-      if(look.font)values.advance=getAdvance();
       for(const [k,v] of Object.entries(values)){
         const prop='--pfc-'+k;
         if(page().style.getPropertyValue(prop)!==v)page().style.setProperty(prop,v,'important');
         localVars.add(prop);
       }
-      mark('font',!!look.font);mark('space',look.spacing!=='normal');mark('output',look.output);mark('active',true);
+      mark('font',!!look.font&&supportsGrid());mark('space',look.spacing!=='normal');mark('output',look.output);mark('active',true);
       try{
         shadow??=new CSSStyleSheet();
         shadow.replaceSync(makeRules(values,look.output,true));

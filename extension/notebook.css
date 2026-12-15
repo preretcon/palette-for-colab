@@ -174,11 +174,19 @@ html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-edi
 html[data-pfc-active] .cm-editor .cm-content .tok-class{color:var(--pfc-codetype) !important;}
 html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="parameter"],
 html[data-pfc-active] .cm-editor .cm-content .tok-parameter{color:var(--pfc-codeparam) !important;}
-html[data-pfc-active][data-pfc-font] :is(.monaco-editor .view-lines,.monaco-editor .view-line,.monaco-editor .view-line span,
-      .monaco-editor .line-numbers,.lazy-virtualized,.lazy-virtualized pre,.lazy-virtualized span,.cm-editor .cm-content){
-      font-family:var(--pfc-font) !important; font-variant-ligatures:none !important;
-      font-size-adjust:ch-width var(--pfc-advance,0.6) !important;
+html[data-pfc-active][data-pfc-font] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-virtualized .monaco-colorized,.cm-editor .cm-content){
+      --pfc-column:1ch !important;
     }
+html[data-pfc-active][data-pfc-font] .monaco-editor .view-lines:is([style*="letter-spacing: 0px"],[style*="letter-spacing:0px"],[style*="letter-spacing: normal"]) :is(.view-line,.view-line span),
+html[data-pfc-active][data-pfc-font] .monaco-editor .view-lines:not([style*="letter-spacing"]) :is(.view-line,.view-line span),
+html[data-pfc-active][data-pfc-font] :is(.lazy-virtualized span,.cm-editor .cm-content .cm-line){
+      font-family:var(--pfc-font) !important;
+      font-variant-ligatures:none !important;
+      font-feature-settings:"liga" 0,"calt" 0 !important;
+      font-kerning:none !important;
+      letter-spacing:calc(var(--pfc-column) - 1ch) !important;
+    }
+html[data-pfc-active][data-pfc-font] .monaco-editor .line-numbers{font-family:var(--pfc-font) !important;}
 html[data-pfc-active][data-pfc-space] :is(.notebook-cell-list,.notebook-content,#notebook-container,colab-notebook) .cell{margin-block:var(--pfc-space) !important;}
 html[data-pfc-active] .monaco-editor .selected-text,
 html[data-pfc-active] .cm-editor .cm-selectionBackground{
