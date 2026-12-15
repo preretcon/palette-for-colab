@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette for Colab • Offline preview</title>
+<style>
+/* POPUP_CSS */
+body{background:#eeedf4;min-height:100vh;display:grid;justify-items:center;align-content:center;gap:24px;padding:32px 18px}
+.wrap{width:min(100%,1040px);display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:24px}
+.wrap>main,.notebook{border-radius:20px;box-shadow:0 12px 40px #25174212,0 1px 3px #25174214;overflow:hidden}
+.wrap>main{background:#fdfcfe}
+.intro{width:min(100%,1040px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.intro strong{font-size:12px;letter-spacing:1.6px;color:#5939b7}
+.intro span{color:#514e60;font-size:14px}
+.notebook{background:var(--bg);color:var(--fg);min-width:0}
+.bar,.heading,.legend{display:flex;align-items:center;gap:10px}
+.bar{border-bottom:1px solid var(--border);padding:20px 24px;font-weight:600;font-size:15px}
+.bar svg{width:24px;height:24px;color:var(--keyword)}
+#activeName{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto;max-width:45%;color:var(--fn)}
+.sample{padding:26px 28px}
+.sample h2{margin:0;font-size:27px;font-weight:550;letter-spacing:-.75px}
+.sample p{font-size:14px;margin:6px 0 22px}
+.cell{border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.cell pre{padding:16px;overflow:auto;line-height:20px;font-size:13px;border-bottom:1px solid var(--border)}
+.heading{justify-content:space-between}
+.versions{border:1px solid var(--border);padding:3px;border-radius:10px;display:flex}
+.versions button{background:transparent;color:var(--fg);font-size:13px;border-radius:7px;padding:4px 12px}
+.versions button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
+.legend{font-size:12px;gap:7px;justify-content:center;flex-wrap:wrap;padding:16px 8px}
+.legend i{width:9px;height:9px;border-radius:50%;margin-left:7px;background:var(--keyword)}
+.legend i:nth-of-type(2){background:var(--fn)}
+.legend i:nth-of-type(3){background:var(--type)}
+.legend i:nth-of-type(4){background:var(--string)}
+.legend i:nth-of-type(5){background:var(--number)}
+.cell pre .line{display:inline-block;width:34px}
+@media(min-width:861px) and (max-width:980px){.cell pre{font-size:11px}.sample{padding:16px}}
+@media(max-width:860px){.wrap{grid-template-columns:100%;max-width:580px}.intro{max-width:580px}.wrap>main{grid-row:1;justify-self:center;max-width:100%}.sample{padding:15px}.cell pre{font-size:11px}}
+@media(max-width:410px){body{padding:16px 4px}main{padding:0 10px}nav button{padding:6px 7px}pre{font-size:11px}.wrap{gap:16px}}
+.highlight{background:var(--selected);box-shadow:inset 0 -2px var(--fn);padding:2px 0}
+#result{padding:10px 16px;margin-top:var(--gap);font-size:12px}
+#result.plain{background:white;color:#303030;--fn:#2266bb;--border:#ddd}
+#result progress{accent-color:var(--fn);width:40%;margin:0 12px;vertical-align:middle}
+#result table{width:100%;margin-top:8px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+#result th,#result td{text-align:left;padding:5px 8px;border-top:1px solid var(--border)}
+#result th{color:var(--fn)}
+#result tbody tr:nth-child(even){background:color-mix(in srgb,currentColor 5%,transparent)}
+@media(max-width:410px){.wrap>main{width:100%}.wrap{min-width:0}.color{padding:0 3px;gap:2px}}
+</style>
+</head>
+<body>
+<div class="intro"><strong>PALETTE 3.0</strong><span>Try the controls on a sample notebook. All changes stay in this page.</span></div>
+<div class="wrap">
+<article class="notebook" id="sample">
+  <div class="bar"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> encoder.ipynb <span id="activeName"></span></div>
+  <div class="sample">
+    <div class="heading"><h2>Encoder test</h2>
+      <div class="versions" aria-label="Simulate device appearance"><button id="day" aria-pressed="true">Light</button><button id="night" aria-pressed="false">Dark</button></div></div>
+    <p>Enable Follow system in Editor to try the Light and Dark buttons.</p>
+    <div class="cell">
+      <pre><span class="line"> 1</span><b>from</b> transformers <b>import</b> <span class="type">AutoModel</span>, <span class="type">AutoTokenizer</span>
+<span class="line"> 2</span>
+<span class="line"> 3</span>name = <u>"FacebookAI/xlm-roberta-base"</u>
+<span class="line"> 4</span>encoder = <span class="type">AutoModel</span>.<i>from_pretrained</i>(name)
+<span class="line"> 5</span>tokenizer = <span class="type">AutoTokenizer</span>.<i>from_pretrained</i>(name)
+<span class="line"> 6</span>
+<span class="line"> 7</span><em class="highlight"># Encode a short sentence</em>
+<span class="line"> 8</span><b>def</b> <i>encode</i>(<span class="param">text</span>: <span class="type">str</span>, <span class="param">limit</span>: <span class="type">int</span> = <s>128</s>):
+<span class="line"> 9</span>    batch = <i>tokenizer</i>(
+<span class="line">10</span>        text, max_length=limit,
+<span class="line">11</span>        truncation=<b>True</b>, return_tensors=<u>"pt"</u>
+<span class="line">12</span>    )
+<span class="line">13</span>    <b>return</b> <i>encoder</i>(**batch).last_hidden_state
+<span class="line">14</span>
+<span class="line">15</span>states = <i>encode</i>(<u>"Guten Morgen"</u>)
+<span class="line">16</span><i>print</i>(states.shape)</pre>
+      <div class="legend"><i></i>Keyword<i></i>Function<i></i>Type<i></i>String<i></i>Number</div>
+    </div>
+    <div class="cell" id="result">Loading weights <progress value="199" max="199"></progress>199 / 199
+      <table class="dataframe"><thead><tr><th>Layer</th><th>Shape</th><th>Type</th></tr></thead>
+      <tbody><tr><td>last_hidden_state</td><td>(1, 5, 768)</td><td>float32</td></tr>
+      <tr><td>pooler_output</td><td>(1, 768)</td><td>float32</td></tr></tbody></table>
+    </div>
+  </div>
+</article>
+<!-- POPUP_HTML -->
+</div>
+<script>
+/* DEMO */
+</script>
+</body>
+</html>

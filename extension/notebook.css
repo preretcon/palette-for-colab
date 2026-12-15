@@ -1,0 +1,265 @@
+html[data-pfc-active]:root,
+html[data-pfc-active]:root body{ --colab-editor-background:var(--pfc-bg) !important;
+--colab-diff-editor-background:var(--pfc-bg) !important;
+--colab-surface-container-color:var(--pfc-bg) !important;
+--colab-surface-container-low-color:var(--pfc-panel) !important;
+--colab-surface-container-lowest-color:var(--pfc-bg) !important;
+--colab-surface-container-high-color:var(--pfc-high) !important;
+--colab-surface-container-highest-color:var(--pfc-active) !important;
+--colab-primary-color:var(--pfc-fn) !important;
+--colab-on-primary-color:var(--pfc-bg) !important;
+--colab-primary-color-rgb:var(--pfc-rgbFn) !important;
+--colab-primary-text-color-rgb:var(--pfc-rgbFg) !important;
+--colab-border-color-rgb:var(--pfc-rgbBorder) !important;
+--colab-soft-border-color:var(--pfc-soft) !important;
+--colab-bold-border-color:var(--pfc-bold) !important;
+--colab-focus-ring-color:var(--pfc-fn) !important;
+--colab-primary-container-color:var(--pfc-active) !important;
+--colab-on-primary-container-color:var(--pfc-fg) !important;
+--colab-secondary-container-color:var(--pfc-active) !important;
+--colab-on-secondary-container-color:var(--pfc-fg) !important;
+--colab-success-color:var(--pfc-string) !important;
+--colab-disabled-text-color:var(--pfc-disabled) !important;
+--colab-primary-surface-color:var(--pfc-bg) !important;
+--colab-primary-background-color:var(--pfc-bg) !important;
+--colab-secondary-surface-color:var(--pfc-panel) !important;
+--colab-highlighted-surface-color:var(--pfc-active) !important;
+--colab-primary-text-color:var(--pfc-fg) !important;
+--colab-secondary-text-color:var(--pfc-muted) !important;
+--colab-tertiary-text-color:var(--pfc-comment) !important;
+--colab-title-color:var(--pfc-fg) !important;
+--colab-border-color:var(--pfc-border) !important;
+--colab-divider-color:var(--pfc-border) !important;
+--colab-icon-color:var(--pfc-muted) !important;
+--colab-anchor-color:var(--pfc-fn) !important;
+--colab-active-execution-icon-color:var(--pfc-string) !important;
+--colab-callout-color:var(--pfc-keyword) !important;
+--colab-toolbar-button-color:var(--pfc-fg) !important;
+--colab-input-placeholder-color:var(--pfc-comment) !important;
+--colab-form-field-underline-color:var(--pfc-border) !important;
+--code-cell-background:var(--pfc-panel) !important;
+--colab-code-cell-background:var(--pfc-panel) !important;
+--colab-code-cell-background-color:var(--pfc-panel) !important;
+--md-sys-color-surface:var(--pfc-bg) !important;
+--md-sys-color-surface-container:var(--pfc-panel) !important;
+--md-sys-color-surface-container-low:var(--pfc-panel) !important;
+--md-sys-color-surface-container-high:var(--pfc-active) !important;
+--md-sys-color-on-surface:var(--pfc-fg) !important;
+--md-sys-color-on-surface-variant:var(--pfc-muted) !important;
+--md-sys-color-outline-variant:var(--pfc-border) !important;
+--md-sys-color-primary:var(--pfc-fn) !important;
+--md-sys-color-on-primary:var(--pfc-bg) !important;
+--vscode-editor-background:var(--pfc-bg) !important;
+--vscode-editor-foreground:var(--pfc-fg) !important;
+--vscode-editor-selectionBackground:var(--pfc-selected) !important;
+    }
+html[data-pfc-active]:root,
+html[data-pfc-active]:root body{
+      color-scheme: var(--pfc-scheme) !important;
+      background-color: var(--pfc-bg) !important; color: var(--pfc-fg) !important;
+    }
+html[data-pfc-active] .notebook-content-background,
+html[data-pfc-active] .notebook-content,
+html[data-pfc-active] .notebook-scrolling-horizontal-container,
+html[data-pfc-active] .notebook-scrolling-horizontal,
+html[data-pfc-active] .cell-contents,
+html[data-pfc-active] .cell-gutter,
+html[data-pfc-active] colab-notebook-toolbar,
+html[data-pfc-active] #top-toolbar,
+html[data-pfc-active] colab-left-pane,
+html[data-pfc-active] .colab-left-pane,
+html[data-pfc-active] .pane-container,
+html[data-pfc-active] colab-status-bar,
+html[data-pfc-active] .colab-status-bar,
+html[data-pfc-active] colab-tab-header,
+html[data-pfc-active] colab-tab-layout-container,
+html[data-pfc-active] .tab-header,
+html[data-pfc-active] .monaco-editor .lines-content,
+html[data-pfc-active] .monaco-editor .overflow-guard,
+html[data-pfc-active] .monaco-editor .overflow-guard > .monaco-scrollable-element.editor-scrollable,
+html[data-pfc-active] .monaco-editor .overflow-guard > div:first-child,
+html[data-pfc-active] .monaco-editor .margin-view-overlays,
+html[data-pfc-active] #notebook-container,
+html[data-pfc-active] #notebook-main,
+html[data-pfc-active] colab-notebook,
+html[data-pfc-active] colab-toolbar,
+html[data-pfc-active] .monaco-editor,
+html[data-pfc-active] .monaco-editor-background,
+html[data-pfc-active] .monaco-editor .margin,
+html[data-pfc-active] .cm-editor,
+html[data-pfc-active] .cm-editor .cm-gutters{
+      background-color: var(--pfc-bg) !important; color: var(--pfc-fg) !important;
+    }
+html[data-pfc-active] .markdown,
+html[data-pfc-active] .markdown :is(p,li,h1,h2,h3,h4,h5,h6),
+html[data-pfc-active] .text-cell-section-header,
+html[data-pfc-active] .monaco-editor .view-lines{color:var(--pfc-fg) !important;}
+html[data-pfc-active] .markdown a{color:var(--pfc-fn) !important;}
+html[data-pfc-active] .cell.focused .cell-mask{border-color:var(--pfc-fn) !important;}
+html[data-pfc-active] .cell-toolbar,
+html[data-pfc-active] colab-cell-toolbar{
+      background-color: var(--pfc-panel) !important; border-color: var(--pfc-border) !important;
+    }
+html[data-pfc-active] .codecell-input-output,
+html[data-pfc-active] .inputarea.code,
+html[data-pfc-active] colab-code-cell .input,
+html[data-pfc-active] .inputarea-and-title,
+html[data-pfc-active] .lazy-editor,
+html[data-pfc-active] .lazy-virtualized,
+html[data-pfc-active] .lazy-gutter,
+html[data-pfc-active] .lazy-editor .editor.monaco,
+html[data-pfc-active] .lazy-editor .monaco-colorized,
+html[data-pfc-active] .lazy-editor .monaco-tokenized-source,
+html[data-pfc-active] .inputarea.code .monaco-colorized,
+html[data-pfc-active] .monaco-editor,
+html[data-pfc-active] .monaco-editor-background,
+html[data-pfc-active] .monaco-editor .lines-content,
+html[data-pfc-active] .monaco-editor .margin,
+html[data-pfc-active] .cell-gutter{
+      background-color:var(--pfc-bg) !important; color:var(--pfc-fg) !important;
+      transition-property:none !important;
+    }
+html[data-pfc-active] .codecell-input-output,
+html[data-pfc-active] .inputarea.code{border-color:var(--pfc-border) !important;}
+html[data-pfc-active] .lazy-gutter,
+html[data-pfc-active] .lazy-gutter .line-numbers{color:var(--pfc-comment) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) :is([class^="mtk"],[class*=" mtk"]){
+      color:var(--pfc-fg) !important; transition-property:none !important;
+    }
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk1{color:var(--pfc-token1) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk2{color:var(--pfc-token2) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk3{color:var(--pfc-token3) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk4{color:var(--pfc-token4) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk5{color:var(--pfc-token5) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk6{color:var(--pfc-token6) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk7{color:var(--pfc-token7) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk8{color:var(--pfc-token8) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk9{color:var(--pfc-token9) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk10{color:var(--pfc-token10) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk11{color:var(--pfc-token11) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk12{color:var(--pfc-token12) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk13{color:var(--pfc-token13) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk14{color:var(--pfc-token14) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk15{color:var(--pfc-token15) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk16{color:var(--pfc-token16) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk17{color:var(--pfc-token17) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk18{color:var(--pfc-token18) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk19{color:var(--pfc-token19) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk20{color:var(--pfc-token20) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk21{color:var(--pfc-token21) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk22{color:var(--pfc-token22) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk23{color:var(--pfc-token23) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk24{color:var(--pfc-token24) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk25{color:var(--pfc-token25) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk26{color:var(--pfc-token26) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk27{color:var(--pfc-token27) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk28{color:var(--pfc-token28) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk29{color:var(--pfc-token29) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk30{color:var(--pfc-token30) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk31{color:var(--pfc-token31) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) .mtk32{color:var(--pfc-token32) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="keyword"],
+html[data-pfc-active] .cm-editor .cm-content .tok-keyword{color:var(--pfc-codekeyword) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="string"],
+html[data-pfc-active] .cm-editor .cm-content .tok-string{color:var(--pfc-codestring) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="number"],
+html[data-pfc-active] .cm-editor .cm-content .tok-number{color:var(--pfc-codenumber) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="comment"],
+html[data-pfc-active] .cm-editor .cm-content .tok-comment{color:var(--pfc-codecomment) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="function"],
+html[data-pfc-active] .cm-editor .cm-content .tok-function{color:var(--pfc-codefn) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="type"],
+html[data-pfc-active] .cm-editor .cm-content .tok-type{color:var(--pfc-codetype) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="class"],
+html[data-pfc-active] .cm-editor .cm-content .tok-class{color:var(--pfc-codetype) !important;}
+html[data-pfc-active] :is(.monaco-editor .view-lines,.lazy-virtualized,.lazy-editor .monaco-colorized,.lazy-editor .monaco-tokenized-source,.inputarea.code .monaco-colorized) [data-token-type="parameter"],
+html[data-pfc-active] .cm-editor .cm-content .tok-parameter{color:var(--pfc-codeparam) !important;}
+html[data-pfc-active][data-pfc-font] :is(.monaco-editor .view-lines,.monaco-editor .view-line,.monaco-editor .view-line span,
+      .monaco-editor .line-numbers,.lazy-virtualized,.lazy-virtualized pre,.lazy-virtualized span,.cm-editor .cm-content){
+      font-family:var(--pfc-font) !important; font-variant-ligatures:none !important;
+      font-size-adjust:ch-width var(--pfc-advance,0.6) !important;
+    }
+html[data-pfc-active][data-pfc-space] :is(.notebook-cell-list,.notebook-content,#notebook-container,colab-notebook) .cell{margin-block:var(--pfc-space) !important;}
+html[data-pfc-active] .monaco-editor .selected-text,
+html[data-pfc-active] .cm-editor .cm-selectionBackground{
+      box-shadow:inset 0 -2px 0 var(--pfc-fn) !important;
+    }
+html[data-pfc-active] .lazy-virtualized ::selection,
+html[data-pfc-active] .monaco-editor .view-lines ::selection,
+html[data-pfc-active] .cm-editor .cm-content ::selection{
+      background-color:var(--pfc-fn) !important; color:var(--pfc-bg) !important;
+    }
+html[data-pfc-active] .monaco-editor .line-numbers,
+html[data-pfc-active] .cm-editor .cm-lineNumbers{color:var(--pfc-comment) !important;}
+html[data-pfc-active] .monaco-editor .cursors-layer .cursor{background-color:var(--pfc-fn) !important; border-color:var(--pfc-fn) !important;}
+html[data-pfc-active] .monaco-editor .selected-text,
+html[data-pfc-active] .cm-editor .cm-selectionBackground{background-color:var(--pfc-selected) !important;}
+html[data-pfc-active] .monaco-editor .current-line{border-color:var(--pfc-active) !important;}
+html[data-pfc-active] .cm-editor .cm-content{color:var(--pfc-fg) !important; caret-color:var(--pfc-fn) !important;}
+
+    
+  html[data-pfc-active][data-pfc-output] .output-iframe-container,
+html[data-pfc-active][data-pfc-output] .output-iframe-sizer,
+html[data-pfc-active][data-pfc-output] .output-iframe-container iframe,
+html[data-pfc-active][data-pfc-output] .cell .output,
+html[data-pfc-active][data-pfc-output] .outputview,
+html[data-pfc-active][data-pfc-output] .output-content,
+html[data-pfc-active][data-pfc-output] colab-static-output-renderer,
+html[data-pfc-active][data-pfc-output] colab-output-renderer{
+      --colab-primary-surface-color:var(--pfc-bg) !important;
+--colab-secondary-surface-color:var(--pfc-bg) !important;
+--colab-primary-text-color:var(--pfc-fg) !important;
+--colab-secondary-text-color:var(--pfc-comment) !important;
+--colab-border-color:var(--pfc-outBorder) !important;
+--colab-anchor-color:var(--pfc-fn) !important;
+--jp-layout-color0:var(--pfc-bg) !important;
+--jp-layout-color1:var(--pfc-bg) !important;
+--jp-layout-color2:var(--pfc-track) !important;
+--jp-ui-font-color0:var(--pfc-fg) !important;
+--jp-ui-font-color1:var(--pfc-fg) !important;
+--jp-ui-font-color2:var(--pfc-fg) !important;
+--jp-content-font-color0:var(--pfc-fg) !important;
+--jp-content-font-color1:var(--pfc-fg) !important;
+--jp-widgets-color:var(--pfc-fg) !important;
+--jp-widgets-label-color:var(--pfc-fg) !important;
+--jp-widgets-input-background-color:var(--pfc-bg) !important;
+--jp-widgets-border-color:var(--pfc-outBorder) !important;
+--jp-widgets-progress-bar-color:var(--pfc-fn) !important;
+--jp-brand-color1:var(--pfc-fn) !important;
+      color-scheme:var(--pfc-scheme) !important;
+      background-color:var(--pfc-bg) !important; color:var(--pfc-fg) !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.stream,.output_text,.output-stream,.output_plain_text,.output-plaintext,.output_result,.widget-area,.widget-subarea,.jupyter-widgets,.widget-box,.widget-hbox,.widget-vbox),
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.output_text,.stream,.output-stream,.output_plain_text,.output-plaintext,.output_result) pre{
+      color:var(--pfc-fg) !important; background-color:var(--pfc-bg) !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.widget-label,.widget-readout,.widget-html-content,.widget-inline-hbox,.widget-inline-vbox,.widget-progress,.widget-hprogress){
+      color:var(--pfc-fg) !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.widget-progress,.widget-hprogress,.widget-vprogress,.jupyter-widgets) .progress{
+      background-color:var(--pfc-track) !important; background-image:none !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.widget-progress,.widget-hprogress,.widget-vprogress,.jupyter-widgets) .progress-bar:not(.progress-bar-danger,.progress-bar-warning,.progress-bar-success){
+      background-color:var(--pfc-fn) !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(table.dataframe, .output_markdown table, .rendered_html table, .dataframe th, .dataframe td){
+      color:var(--pfc-fg) !important; border-color:var(--pfc-outBorder) !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(table.dataframe, .output_markdown table, .rendered_html table){
+      background-color:var(--pfc-bg) !important; border-collapse:collapse;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) table.dataframe :is(td,th){padding:5px 9px;border-bottom:1px solid var(--pfc-outBorder);}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) table.dataframe thead th{color:var(--pfc-fn) !important;background-color:var(--pfc-track) !important;}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) table.dataframe tbody tr:nth-child(even),
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) .rendered_html tbody tr:nth-child(even){
+      background-color:var(--pfc-stripe) !important;
+    }
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) table.dataframe tbody tr:hover{background-color:var(--pfc-track) !important;}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.output_text, .stream, .output_markdown) a{color:var(--pfc-fn) !important;}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) :is(.output_error, .output-error){border-inline-start:3px solid var(--pfc-keyword);}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) progress{accent-color:var(--pfc-fn) !important;}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) progress::-webkit-progress-bar{background-color:var(--pfc-track) !important;}
+html[data-pfc-active][data-pfc-output] :is(.outputview,.output-content,.cell .output,.output-iframe-container,colab-static-output-renderer,colab-output-renderer,.widget-area) progress::-webkit-progress-value{background-color:var(--pfc-fn) !important;}
+
+    
+  

@@ -1,0 +1,27 @@
+# Changelog
+
+## 3.0.0
+
+### Added
+
+- Studio with eight editable colors, contrast feedback, theme copies and JSON export.
+- Optional live preview, notebook-specific themes and separate light and dark system preferences.
+- Syntax intensity, editor fonts, cell spacing, output controls and token mapping profiles.
+- Styles for supported dataframes, progress widgets and text outputs.
+
+### Changed
+
+- Theme switching updates CSS variables in place. The extension starts at document load and avoids repeated visits to nested elements during notebook updates.
+- The theme catalog is prepared at build time. Search and favorites reuse existing theme rows.
+- Text selection colors adapt to each palette. The popup reports which visible backgrounds were sampled.
+- Versioned preferences migrate valid 2.x favorites, custom themes and selections.
+
+### Fixed
+
+- Rapid theme and power changes now save in order.
+- A failed stylesheet removal leaves the style rules disabled and exposes a retry.
+- Retry restores missing stylesheets. Offscreen editors no longer count as visible samples.
+
+### Upgrade
+
+Keep the existing extension folder and replace its contents with the runtime files. Reload the extension and refresh all open Colab tabs once. The browser permissions are unchanged from 2.3.

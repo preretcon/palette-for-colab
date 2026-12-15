@@ -1,0 +1,51 @@
+name: Test and package
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build, test and package
+        run: npm run check
+      - name: Verify generated files
+        run: git diff --exit-code -- extension docs/themes.svg
+      - name: Check release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(node -p "require('./extension/manifest.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+      - name: Save release files for manual review
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: palette-for-colab-${{ github.run_id }}
+          path: |
+            dist/Palette-for-Colab-*.zip
+            dist/Palette-for-Colab-*.zip.sha256
+            dist/Palette-Preview.html
+          if-no-files-found: error

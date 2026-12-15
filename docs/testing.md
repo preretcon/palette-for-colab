@@ -1,0 +1,16 @@
+# Testing in Colab
+
+The automated suite uses a simulated DOM and browser APIs. It covers the theme catalog, contrast calculations, popup, storage migration, output filters, toolbar state, previews and recovery. The tests cannot measure browser paint times, scrolling flashes or live Colab compatibility.
+
+## Browser checklist
+
+1. Open a copy of [the sample notebook](../tests/Palette-Check.ipynb) in Colab. Use a CPU runtime and run all cells. Compare Parchment and Iris with both native Colab modes. Inspect the progress value of 67, the load report, colored error text, table and plot.
+2. Keep zoom, viewport and native mode fixed. Warm up each configuration and make five comparable passes through the long cells with Palette off, version 2.3 and version 3.0. Use only one build at once. Check for flashes and compare frame times, long frames and style recalculation in browser performance traces.
+3. Edit a cell, select several lines including comments, use completion and find, and scroll out and back. Check the caret after changing fonts. Toggle output styling and verify the table, widget value, plot and editor background.
+4. Open two different notebooks. Pin one, change system appearance and preview an unsaved theme in the other. Close the popup. Rapidly choose two themes and switch Off, then reopen. Check that the selected theme is retained and power stays off.
+
+## Optional comparisons
+
+The example uses synthetic data. It requires pandas, Matplotlib and IPython. If ipywidgets is unavailable it displays an HTML progress bar instead. Run `npm run test:plots` to exercise the sample and render plots locally.
+
+For a simulated comparison against 2.3, pass the old extension folder as the argument to `node tests/benchmark.mjs /path/to/old/extension`. Each run alternates 60 measured pairs after ten warmup pairs, with stubbed tab and storage APIs. The result covers popup script setup and simulated DOM construction. Keep browser measurements separate.

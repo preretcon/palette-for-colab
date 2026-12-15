@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Palette for Colab</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="palette.js"></script>
+  <script defer src="preferences.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="connection.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <img alt="" src="icon48.png" width="31" height="31">
+  <h1>Palette <span>for Colab</span></h1>
+  <label class="power"><span id="state">Off</span><input type="checkbox" role="switch" aria-label="Apply themes to Colab" id="enabled"><i></i></label>
+</header>
+<section id="preview" aria-label="Python sample">
+  <div class="caption"><strong id="name">Iris</strong><small id="scope">PYTHON</small></div>
+  <pre><span class="line">1</span><b>from</b> torch <b>import</b> <span class="type">Tensor</span>
+<span class="line">2</span><em># Convert logits to probabilities</em>
+<span class="line">3</span><b>def</b> <i>predict</i>(<span class="param">x</span>: <span class="type">Tensor</span>, <span class="param">dim</span>=<s>1</s>):
+<span class="line">4</span>    <b>return</b> x.<i>softmax</i>(dim).<i>to</i>(<u>"cpu"</u>)</pre>
+</section>
+<nav class="pages" aria-label="Sections">
+  <button data-page="themes" aria-pressed="true">Themes</button><button data-page="editor">Editor</button><button data-page="studio">Studio</button>
+</nav>
+<section id="themes" class="page">
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    <input type="search" id="search" aria-label="Search themes" placeholder="Search themes" autocomplete="off">
+    <span id="count"></span>
+  </div>
+  <nav class="filters" aria-label="Filter themes">
+    <button data-filter="All" aria-pressed="true">All</button>
+    <button data-filter="Dark">Dark</button><button data-filter="Light">Light</button>
+    <button data-filter="Saved">Saved</button><button data-filter="Custom">Custom</button>
+  </nav>
+  <div id="list" aria-label="Themes"></div>
+  <div class="inline"><label title="Pin the selected theme to this notebook. Uncheck to follow global settings."><input type="checkbox" id="pin">This notebook only</label><label title="Hover or focus a theme to preview in this Colab tab."><input id="live" type="checkbox">Live preview</label></div>
+  <div class="actions">
+    <button id="import">Import JSON</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button id="copy" class="primary" title="Copy Python for the selected theme">Copy Matplotlib</button>
+  </div>
+</section>
+<section id="editor" class="page" hidden>
+  <div class="field"><label for="intensity">Syntax intensity</label>
+    <select id="intensity"><option value="subtle">Subtle</option><option value="balanced">Balanced</option><option value="vivid">Vivid</option></select></div>
+  <div class="field"><label for="profile">Token mapping</label>
+    <select id="profile"><option value="auto">Detect automatically</option><option value="modern">Modern</option><option value="classic">Classic</option></select></div>
+  <div class="field"><label for="font">Editor font</label><select id="font"></select></div>
+  <div class="field"><label for="spacing">Cell spacing</label>
+    <select id="spacing"><option value="compact">Compact</option><option value="normal">Colab default</option><option value="relaxed">Relaxed</option></select></div>
+  <div class="inline"><label><input id="output" type="checkbox">Style outputs</label><label><input id="auto" type="checkbox">Follow system</label></div>
+  <div class="pair"><label>Light theme<select id="light"></select></label><label>Dark theme<select id="dark"></select></label></div>
+  <div class="help" id="tip">System mode follows your device. Pinned notebooks keep their own theme.</div>
+  <button class="link" id="defaults">Restore editor defaults</button>
+</section>
+<section id="studio" class="page" hidden>
+  <label class="studio-name">Theme name<input id="title" type="text" maxlength="55" autocomplete="off"></label>
+  <div id="colors"></div>
+  <div class="help" id="contrast"></div>
+  <div class="actions"><button id="export">Export JSON</button><button id="save" class="primary">Save and apply</button></div>
+  <div class="inline"><button class="link" id="reset">Reset draft</button><button class="link" id="duplicate">Save as copy</button></div>
+</section>
+<div class="feedback"><div role="status" id="notice">Connecting…</div>
+  <button id="retry" hidden>Retry</button></div>
+<dialog id="manual"><h2>Matplotlib settings</h2><p>Copy this code into a notebook cell before plotting.</p><textarea id="code" readonly aria-label="Python settings"></textarea><form method="dialog"><button>Done</button></form></dialog>
+</main>
+</body></html>

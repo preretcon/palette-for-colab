@@ -1,0 +1,12 @@
+{
+  "base": "vs-dark",
+  "inherit": true,
+  "colors": {"editor.background": "#202020", "editor.foreground": "#FAF2DF"},
+  "rules": [
+    {"token": "keyword", "foreground": "FFAD8C"},
+    {"token": "string", "foreground": "B7D990"},
+    {"token": "number", "foreground": "F8CF74"},
+    {"token": "function", "foreground": "83C9ED"},
+    {"token": "comment", "foreground": "ABA395"}
+  ]
+}

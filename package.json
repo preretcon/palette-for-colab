@@ -1,0 +1,21 @@
+{
+  "name": "palette-for-colab",
+  "version": "3.0.0",
+  "description": "Local themes and syntax colors for Google Colab in Chromium browsers.",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "python build.py",
+    "pretest": "npm run build",
+    "test": "node --test tests/*.test.*",
+    "test:plots": "python tests/plots.py",
+    "package": "python package.py",
+    "check": "npm test && npm run package"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  }
+}

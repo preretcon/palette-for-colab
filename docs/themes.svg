@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1056" height="248" viewBox="0 0 1056 248">
+<title>Python syntax in Parchment and Iris</title>
+<g transform="translate(0 0)">
+<rect width="520" height="248" rx="18" fill="#fbf4e5"/>
+<text x="23" y="41" font-family="system-ui, sans-serif" font-size="21" font-weight="600" fill="#392f2a">Parchment</text>
+<circle cx="422" cy="34" r="6" fill="#96334c"/><circle cx="444" cy="34" r="6" fill="#285d78"/><circle cx="466" cy="34" r="6" fill="#396440"/><circle cx="488" cy="34" r="6" fill="#97440c"/>
+<path d="M22 65H498" stroke="#392f2a" opacity=".18"/>
+<g font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18">
+<text x="23" y="98" fill="#655950">1</text><text x="57" y="98" xml:space="preserve"><tspan fill="#96334c">from </tspan><tspan fill="#392f2a">torch </tspan><tspan fill="#96334c">import </tspan><tspan fill="#714f92">Tensor</tspan></text>
+<text x="23" y="127" fill="#655950">2</text><text x="57" y="127" xml:space="preserve"></text>
+<text x="23" y="156" fill="#655950">3</text><text x="57" y="156" xml:space="preserve"><tspan fill="#655950"># Convert logits to probabilities</tspan></text>
+<text x="23" y="185" fill="#655950">4</text><text x="57" y="185" xml:space="preserve"><tspan fill="#96334c">def </tspan><tspan fill="#285d78">predict</tspan><tspan fill="#392f2a">(</tspan><tspan fill="#32424b">x</tspan><tspan fill="#392f2a">: </tspan><tspan fill="#714f92">Tensor</tspan><tspan fill="#392f2a">, </tspan><tspan fill="#32424b">dim</tspan><tspan fill="#392f2a">=</tspan><tspan fill="#97440c">1</tspan><tspan fill="#392f2a">):</tspan></text>
+<text x="23" y="214" fill="#655950">5</text><text x="57" y="214" xml:space="preserve"><tspan fill="#96334c">    return </tspan><tspan fill="#392f2a">x.</tspan><tspan fill="#285d78">softmax</tspan><tspan fill="#392f2a">(dim).</tspan><tspan fill="#285d78">to</tspan><tspan fill="#392f2a">(</tspan><tspan fill="#396440">"cpu"</tspan><tspan fill="#392f2a">)</tspan></text>
+</g></g>
+<g transform="translate(536 0)">
+<rect width="520" height="248" rx="18" fill="#201f35"/>
+<text x="23" y="41" font-family="system-ui, sans-serif" font-size="21" font-weight="600" fill="#eceaf8">Iris</text>
+<circle cx="422" cy="34" r="6" fill="#c3a2ff"/><circle cx="444" cy="34" r="6" fill="#8ad7ff"/><circle cx="466" cy="34" r="6" fill="#a1e5c4"/><circle cx="488" cy="34" r="6" fill="#ffb694"/>
+<path d="M22 65H498" stroke="#eceaf8" opacity=".18"/>
+<g font-family="DejaVu Sans Mono, Consolas, monospace" font-size="18">
+<text x="23" y="98" fill="#acaac0">1</text><text x="57" y="98" xml:space="preserve"><tspan fill="#c3a2ff">from </tspan><tspan fill="#eceaf8">torch </tspan><tspan fill="#c3a2ff">import </tspan><tspan fill="#eea2bc">Tensor</tspan></text>
+<text x="23" y="127" fill="#acaac0">2</text><text x="57" y="127" xml:space="preserve"></text>
+<text x="23" y="156" fill="#acaac0">3</text><text x="57" y="156" xml:space="preserve"><tspan fill="#acaac0"># Convert logits to probabilities</tspan></text>
+<text x="23" y="185" fill="#acaac0">4</text><text x="57" y="185" xml:space="preserve"><tspan fill="#c3a2ff">def </tspan><tspan fill="#8ad7ff">predict</tspan><tspan fill="#eceaf8">(</tspan><tspan fill="#c3e2fb">x</tspan><tspan fill="#eceaf8">: </tspan><tspan fill="#eea2bc">Tensor</tspan><tspan fill="#eceaf8">, </tspan><tspan fill="#c3e2fb">dim</tspan><tspan fill="#eceaf8">=</tspan><tspan fill="#ffb694">1</tspan><tspan fill="#eceaf8">):</tspan></text>
+<text x="23" y="214" fill="#acaac0">5</text><text x="57" y="214" xml:space="preserve"><tspan fill="#c3a2ff">    return </tspan><tspan fill="#eceaf8">x.</tspan><tspan fill="#8ad7ff">softmax</tspan><tspan fill="#eceaf8">(dim).</tspan><tspan fill="#8ad7ff">to</tspan><tspan fill="#eceaf8">(</tspan><tspan fill="#a1e5c4">"cpu"</tspan><tspan fill="#eceaf8">)</tspan></text>
+</g></g>
+</svg>

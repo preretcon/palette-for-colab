@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Palette for Colab",
+  "description": "Local Colab themes with live preview, custom syntax colors, notebook pins and automatic light and dark themes.",
+  "version": "3.0.0",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Palette for Colab",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://colab.research.google.com/*"
+      ],
+      "js": [
+        "notebook.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.googleusercontent.com/outputframe.html*"
+      ],
+      "include_globs": [
+        "https://*-colab.googleusercontent.com/outputframe.html*",
+        "https://colab.googleusercontent.com/outputframe.html*"
+      ],
+      "js": [
+        "palette.js",
+        "outputs.js",
+        "frame.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "host_permissions": [
+    "https://colab.research.google.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

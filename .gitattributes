@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.ipynb text eol=lf
+extension/catalog.js linguist-generated=true
+extension/notebook.js linguist-generated=true
+# Preserve the generated 3.0.0 stylesheet byte for byte, including template spacing.
+extension/notebook.css linguist-generated=true -whitespace
+docs/themes.svg linguist-generated=true

@@ -1,0 +1,28 @@
+# Dependencies and local environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Generated packages, test reports and local overrides
+/dist/
+/results/
+/coverage/
+*.zip
+*.crx
+*.pem
+*.key
+*.log
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
