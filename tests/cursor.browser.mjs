@@ -101,6 +101,24 @@ try{
         click:actual-pt[1],family:test.family});
     }
   }
+  // Switch directly between existing font choices without disabling Palette.
+  // This catches regressions where the first chosen font leaves a stale width.
+  const directPoints=[[1,40],[2,9],[2,129],[2,193]];
+  const directSample=at=>page.evaluate(([n,col])=>window.sample(n,col),at);
+  const directBaseline=[];
+  for(const pt of directPoints)directBaseline.push(await directSample(pt));
+  for(const font of ['DejaVu Sans Mono','Courier New','DejaVu Sans Mono','','Courier New','']){
+    await page.evaluate(font=>pick(font),font);
+    await settle();
+    assert(await page.locator('html[data-pfc-active]').count());
+    for(const [i,pt] of directPoints.entries()){
+      const test=await directSample(pt);
+      await page.mouse.click(test.x,test.y);
+      const actual=await page.evaluate(()=>editor.getPosition().column);
+      results.push({size:18,font,spacing:0,point:pt,shift:Math.abs(test.delta-directBaseline[i].delta),
+        click:actual-pt[1],family:test.family});
+    }
+  }
   const worst=Math.max(...results.map(r=>r.shift)),miss=results.filter(r=>r.click!==0);
   console.log({version,scale:await page.evaluate(()=>devicePixelRatio),positions:results.length,maxExtraDriftPx:worst,wrongClicks:miss.length});
   if(miss.length)console.log(miss[0]);

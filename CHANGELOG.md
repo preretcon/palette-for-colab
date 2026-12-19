@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Emit a single explicit strict-mode directive at the start of the generated notebook wrapper.
+- Format the notebook controller for readability and document why font widths are resolved in CSS.
+- Test direct font changes and restoration of the native font without disabling the theme.
+
 ## 3.0.1
 
 - Fixed horizontal cursor drift after a font change or when a cell loads after the theme. Each editor now keeps its original column width across font sizes.

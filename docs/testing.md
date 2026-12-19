@@ -24,4 +24,4 @@ npm install --no-save --ignore-scripts --package-lock=false playwright-core@1.53
 node tests/cursor.browser.mjs
 ```
 
-The test loads local Monaco with a deliberately narrow native font and the compiled extension controller and stylesheet. It simulates extension messages. It compares native and themed character positions at up to column 193 and checks the column after each mouse click. This includes late editor mounting, runtime font switches, nonzero letter spacing and restoring the default font. A live Colab test is still needed for browser extension injection and Colab-specific behavior.
+The test loads local Monaco with a deliberately narrow native font and the compiled extension controller and stylesheet. It simulates extension messages. It compares native and themed character positions at up to column 193 and checks the column after each mouse click. This includes late editor mounting, direct font switches while the theme stays enabled, nonzero letter spacing and restoring the default font. A live Colab test is still needed for browser extension injection and Colab-specific behavior.
