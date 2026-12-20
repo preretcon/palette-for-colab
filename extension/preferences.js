@@ -15,14 +15,15 @@ const Prefs=(()=>{
     }
     return prefs;
   }
-  async function key(path){
+  async function key(path,consent){
+    if(consent!==true)return '';
     const canonical=path.replace(/^\/u\/\d+\//,'/').replace(/\/+$/,'');
     if(!/^\/(drive|github|gist|notebooks)\/.+/.test(canonical))return '';
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
     return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
   }
   function selected(state,key,dark){
-    return state.pins?.[key] || (state.auto ? (dark?state.dark:state.light) : state.id);
+    return (state.pinConsent===true&&state.pins?.[key]) || (state.auto ? (dark?state.dark:state.light) : state.id);
   }
   function read(db,catalog){
     const old=db.current||{};
@@ -37,14 +38,18 @@ const Prefs=(()=>{
     const prefs=clean(old);
     if(!ids.has(prefs.light)) prefs.light=defaults.light;
     if(!ids.has(prefs.dark)) prefs.dark=defaults.dark;
-    const pins=Object.fromEntries(Object.entries(old.pins||{}).filter(([k,v])=>validKey(k)&&ids.has(v)));
+    // Older versions had no explicit consent. Discard only their notebook pins.
+    const pinConsent=old.pinConsent===true;
+    const pins=pinConsent?Object.fromEntries(Object.entries(old.pins||{}).filter(([k,v])=>validKey(k)&&ids.has(v))):{};
     return {...prefs,enabled:old.enabled===true,id:ids.has(old.id)?old.id:catalog[0].id,
-      pins,imports:custom,saved:(Array.isArray(db.saved)?db.saved:[]).filter(id=>ids.has(id))};
+      pinConsent,pins,imports:custom,saved:(Array.isArray(db.saved)?db.saved:[]).filter(id=>ids.has(id))};
   }
   function encode(s,catalog){
-    const ids=new Set([s.id,s.light,s.dark,...Object.values(s.pins)]);
+    const pinConsent=s.pinConsent===true;
+    const pins=pinConsent?s.pins:{};
+    const ids=new Set([s.id,s.light,s.dark,...Object.values(pins)]);
     const colors=Object.fromEntries([...catalog,...s.imports].filter(t=>ids.has(t.id)).map(t=>[t.id,t.colors]));
-    return {schema:3,enabled:s.enabled,id:s.id,colors:colors[s.id],palettes:colors,pins:s.pins,...clean(s)};
+    return {schema:4,enabled:s.enabled,id:s.id,colors:colors[s.id],palettes:colors,pinConsent,pins,...clean(s)};
   }
   function resolve(s,key,dark){
     if (!s?.enabled) return null;
@@ -52,11 +57,14 @@ const Prefs=(()=>{
     return {colors:Palette.normalize(s.palettes?.[id]||s.colors),look:clean(s)};
   }
   function reduce(state,action,catalog){
-    const s={...state,pins:{...state.pins}};
+    const s={...state,pins:state.pinConsent===true?{...state.pins}:{}};
     const known=id=>catalog.some(t=>t.id===id)||s.imports.some(t=>t.id===id);
     const pick=id=>{
       if(!known(id))throw Error('Choose an available theme.');
-      if(validKey(action.key)) s.pins[action.key]=id;
+      if(action.key){
+        if(s.pinConsent!==true || !validKey(action.key))throw Error('Allow notebook pins before saving a notebook theme.');
+        s.pins[action.key]=id;
+      }
       else {s.id=id;s.auto=false;}
       s.enabled=true;
     };
@@ -64,6 +72,11 @@ const Prefs=(()=>{
       case 'choose':pick(action.id);break;
       case 'power':s.enabled=!!action.value;break;
       case 'unpin':delete s.pins[action.key];break;
+      case 'pin-consent':
+        if(typeof action.value!=='boolean')throw Error('Choose whether to allow notebook pins.');
+        s.pinConsent=action.value;
+        if(!s.pinConsent)s.pins={};
+        break;
       case 'favorite':
         if(known(action.id))s.saved=action.value?[...new Set([...s.saved,action.id])]:s.saved.filter(x=>x!==action.id);
         break;

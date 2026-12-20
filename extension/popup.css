@@ -98,3 +98,11 @@ select,.studio-name input{font:12px system-ui;color:var(--ink);height:30px;borde
 #notice{min-height:24px;overflow-wrap:anywhere}
 
 #preview pre{white-space:pre}select:focus-visible{outline:2px solid #845cea;outline-offset:1px}
+
+.privacy-controls{border-top:1px solid var(--line);margin-top:7px;padding-top:7px;font-size:11.5px;color:var(--muted)}
+.privacy-controls p{margin:0 0 4px}
+#pin-consent p{line-height:1.45}
+.consent-actions{display:flex;gap:8px}
+.consent-actions button{flex:1;padding:0 9px}
+#decline-pins{background:white;color:var(--ink);border:1px solid var(--line)}
+#decline-pins:hover{background:#f4f2f8}

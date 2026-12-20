@@ -5,9 +5,11 @@ import {parseHTML,read,lib,harness,setting,tick,Prefs} from './harness.mjs';
 async function open(h,live=true){
   const {document,HTMLElement}=parseHTML(read('popup.html'));
   HTMLElement.prototype.scrollIntoView=()=>{};
-  const ui={document,previews:[],timers:[]};
+  const ui={document,previews:[],timers:[],pinLookups:0};
   const get=id=>document.getElementById(id);
   const all=sel=>[...document.querySelectorAll(sel)];
+  get('pin-consent').showModal=()=>get('pin-consent').open=true;
+  get('pin-consent').close=()=>get('pin-consent').open=false;
   const click=async sel=>all(sel)[0].onclick();
   const search=val=>{get('search').value=val;get('search').oninput();};
   const visible=()=>all('.row').filter(r=>!r.hidden);
@@ -22,7 +24,7 @@ async function open(h,live=true){
     confirm:()=>true,navigator:{clipboard:{writeText:async text=>ui.code=text}},
     setTimeout:(fn,ms)=>ui.timers.push({fn,ms}),clearTimeout:n=>{if(n)ui.timers[n-1]=null;},
     matchMedia:()=>({matches:false,addEventListener(){}}),
-    Bridge:{load:async()=>structuredClone(h.db),connect:async()=>live?Prefs.key('/drive/first'):'',
+    Bridge:{load:async()=>structuredClone(h.db),connect:async allow=>{if(allow&&live&&h.db.current?.pinConsent===true){ui.pinLookups++;return Prefs.key('/drive/first',true);}return '';},connected:()=>live,
       edit:h.edit,preview:data=>ui.previews.push(data),check:async()=>['Sampled',false]}});
   await vm.runInContext(lib+'\n'+read('popup.js'),ctx);
   return Object.assign(ui,{get,all,click,search,visible,toggle,select,load});
@@ -60,6 +62,8 @@ test('search and favorites reuse all rows, import, reset, delete, copy and escap
 test('editor preferences, pin, Studio color edits, export/import, editing and duplication',async()=>{
   const h=harness({current:setting('Iris')});const ui=await open(h);
   await ui.toggle('pin',true);
+  assert(ui.get('pin-consent').open);
+  await ui.click('#allow-pins');
   await ui.click('[data-page=editor]');
   await ui.select('font','Consolas');await ui.select('intensity','vivid');await ui.select('spacing','compact');
   await ui.select('profile','classic');await ui.select('dark','Nord');await ui.toggle('auto',true);
@@ -69,7 +73,7 @@ test('editor preferences, pin, Studio color edits, export/import, editing and du
   ui.get('title').value='Notebook custom';ui.get('title').oninput();
   await ui.click('#export');const file=await ui.blob.text();assert.equal(JSON.parse(file).colors['editor.background'],'#212337');
   await ui.click('#save');assert.equal(h.db.imports[0].name,'Notebook custom');
-  assert.equal(h.db.current.pins[await Prefs.key('/drive/first')],h.db.imports[0].id);
+  assert.equal(h.db.current.pins[await Prefs.key('/drive/first',true)],h.db.imports[0].id);
   assert.equal(h.db.current.id,'Iris');
   await ui.click('[data-page=studio]');ui.get('title').value='Changed';await ui.click('#save');
   assert.equal(h.db.imports.length,1);assert.equal(h.db.imports[0].name,'Changed');
@@ -92,4 +96,28 @@ test('preview is opt-in and transient, fast choices persist in order and failed 
   assert.equal(h.db.current.id,'Parchment');
   h.rejectWrite=true;await pick('Iris').onclick();
   assert.equal(ui.get('name').textContent,'Parchment');assert.match(ui.get('notice').textContent,/unavailable/);
+});
+
+test('pin consent panel, cancellation, failed consent and revocation without changing global themes',async()=>{
+  const h=harness({current:setting('Iris')});let ui=await open(h);
+  assert.equal(ui.pinLookups,0);
+  await ui.toggle('pin',true);
+  assert(ui.get('pin-consent').open);assert.equal(ui.pinLookups,0);
+  await ui.click('#decline-pins');
+  assert(!ui.get('pin-consent').open);assert.equal(ui.get('pin').checked,false);
+  assert.equal(h.db.current.pinConsent,undefined);
+  await ui.toggle('pin',true);
+  h.rejectWrite=true;await ui.click('#allow-pins');
+  assert.equal(ui.pinLookups,0);assert.equal(ui.get('pin').checked,false);
+  await ui.toggle('pin',true);await ui.click('#allow-pins');
+  assert.equal(ui.pinLookups,1);assert.equal(h.db.current.pinConsent,true);
+  assert.equal(h.db.current.pins[await Prefs.key('/drive/first',true)],'Iris');
+  ui=await open(h);assert(ui.get('pin').checked);
+  await ui.click('[data-page=editor]');assert(!ui.get('pin-controls').hidden);
+  await ui.click('#revoke-pins');
+  assert.equal(h.db.current.pinConsent,false);assert.deepEqual(h.db.current.pins,{});
+  assert.equal(h.db.current.id,'Iris');assert.equal(h.db.current.enabled,true);
+  assert(ui.get('pin-controls').hidden);assert.equal(ui.get('pin').checked,false);
+  ui=await open(h);assert.equal(ui.pinLookups,0);
+  await ui.toggle('pin',true);assert(ui.get('pin-consent').open);
 });

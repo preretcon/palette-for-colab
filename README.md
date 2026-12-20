@@ -15,13 +15,13 @@ The extension is ready to load directly from a checkout. If you have the smaller
 
 **Updating an unpacked installation**
 
-Save your notebook first. Copy the contents of the new extension folder over the files in the folder your browser already loads. Click **Reload** on Palette, then refresh Colab. Keeping the same installation lets Palette migrate existing favorites, imports and theme settings.
+Save your notebook first. Copy the contents of the new extension folder over the files in the folder your browser already loads. Click **Reload** on Palette, then refresh Colab. Keeping the same installation lets Palette migrate existing favorites, imports and theme settings. Version 3.0.2 resets older notebook pins without explicit consent; you can opt in and pin your notebooks again.
 
 ## What you can change
 
 | Control | What it does |
 | --- | --- |
-| Themes | Search and star themes, preview them on hover and pin one to the current notebook. |
+| Themes | Search and star themes, preview them on hover and optionally pin one to the current notebook after consenting to local notebook identifiers. |
 | Editor | Choose Subtle, Balanced or Vivid syntax, a locally installed font and cell spacing. |
 | Follow system | Set separate light and dark themes. Pinned notebooks keep their own colors. |
 | Studio | Edit eight colors, check contrast and import or export Monaco theme JSON. |

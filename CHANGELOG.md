@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 3.0.2
 
+- Require affirmative consent before processing notebook URL paths for notebook-specific themes.
+- Add an in-popup explanation of local notebook identifiers and a control to revoke consent and delete all pins.
+- Skip background notebook path processing while no pins are saved; discard old pins without consent on upgrade while preserving global preferences.
+- Clarify local data handling, sharing, storage and deletion in the privacy policy.
+- Add regression tests for consent, migration, URL access, rejection and revocation.
 - Emit a single explicit strict-mode directive at the start of the generated notebook wrapper.
 - Format the notebook controller for readability and document why font widths are resolved in CSS.
 - Test direct font changes and restoration of the native font without disabling the theme.

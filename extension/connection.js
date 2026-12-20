@@ -1,13 +1,19 @@
 'use strict';
 const Bridge=(()=>{
   let tab,port;
-  async function connect(){
-    const [active]=await chrome.tabs.query({active:true,currentWindow:true});
+  async function connect(allowPins=false){
+    // Let Chrome filter the active tab. Do not fetch or parse its URL path unless consented.
+    const [active]=await chrome.tabs.query({active:true,currentWindow:true,url:'https://colab.research.google.com/*'});
     if(tab&&tab.id!==active?.id)close();
     tab=null;
-    if(!active?.url?.startsWith('https://colab.research.google.com/'))return '';
-    tab=active;
-    return Prefs.key(new URL(active.url).pathname);
+    // Chrome can ignore a URL query filter when site access is withheld.
+    // Check that URL metadata is available without reading its value.
+    if(!active || !Object.hasOwn(active,'url'))return '';
+    tab={id:active.id};
+    if(!allowPins || (await chrome.storage.local.get('current')).current?.pinConsent!==true)return '';
+    const url=new URL(active.url);
+    if(url.origin!=='https://colab.research.google.com')return '';
+    return Prefs.key(url.pathname,true);
   }
   async function check(enabled,bg,output,retry=false){
     if(retry)await connect();
@@ -44,7 +50,7 @@ const Bridge=(()=>{
   }
   function close(){if(port)port.disconnect();port=null;}
   window.addEventListener('pagehide',close);
-  return {connect,check,preview,close,
+  return {connect,check,preview,close,connected:()=>!!tab,
     load:()=>chrome.storage.local.get(['current','saved','imports']),
     edit:action=>chrome.runtime.sendMessage({kind:'pfc-edit',action})};
 })();

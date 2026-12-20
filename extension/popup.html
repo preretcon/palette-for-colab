@@ -59,6 +59,10 @@
   <div class="pair"><label>Light theme<select id="light"></select></label><label>Dark theme<select id="dark"></select></label></div>
   <div class="help" id="tip">System mode follows your device. Pinned notebooks keep their own theme.</div>
   <button class="link" id="defaults">Restore editor defaults</button>
+  <div id="pin-controls" class="privacy-controls" hidden>
+    <p>Notebook pins use a local URL-derived identifier.</p>
+    <button class="link" id="revoke-pins">Disable notebook pins and delete all saved pins</button>
+  </div>
 </section>
 <section id="studio" class="page" hidden>
   <label class="studio-name">Theme name<input id="title" type="text" maxlength="55" autocomplete="off"></label>
@@ -69,6 +73,15 @@
 </section>
 <div class="feedback"><div role="status" id="notice">Connecting…</div>
   <button id="retry" hidden>Retry</button></div>
+<dialog id="pin-consent" aria-labelledby="pin-consent-title">
+  <h2 id="pin-consent-title">Allow notebook-specific themes?</h2>
+  <p>To remember a theme for each notebook, Palette processes the Colab notebook URL path on your device. It saves a SHA-256 hash of that path and your chosen theme only when you pin a notebook.</p>
+  <p>The extension does not send this information to a server, and does not record a general browsing history or read notebook code. You can turn pins off and delete all saved notebook identifiers in Editor. Global themes work without this permission.</p>
+  <div class="consent-actions">
+    <button id="decline-pins" type="button" autofocus>Not now</button>
+    <button id="allow-pins" type="button">Allow and pin</button>
+  </div>
+</dialog>
 <dialog id="manual"><h2>Matplotlib settings</h2><p>Copy this code into a notebook cell before plotting.</p><textarea id="code" readonly aria-label="Python settings"></textarea><form method="dialog"><button>Done</button></form></dialog>
 </main>
 </body></html>

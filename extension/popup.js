@@ -1,9 +1,10 @@
 'use strict';
 (async()=>{
   const $=id=>document.getElementById(id);
-  const [db,key]=await Promise.all([Bridge.load(),Bridge.connect().catch(()=>'')]);
+  const db=await Bridge.load();
   const system=matchMedia('(prefers-color-scheme: dark)');
   let state=Prefs.read(db,catalog),filter='All',page='themes',pending=0,revision=0;
+  let key=await Bridge.connect(state.pinConsent).catch(()=>''),changingPins=false;
   let delay,noticeTimer,status=['Checking Colab…',false],draft,dirty=false,sourceId;
   const rows=new Map(),list=$('list');
   const all=()=>[...catalog,...state.imports];
@@ -118,8 +119,11 @@
   function sync(reveal=false){
     $('enabled').checked=state.enabled;
     $('state').textContent=state.enabled?'On':'Off';
-    $('pin').disabled=!key;$('pin').checked=!!state.pins[key];
-    $('pin').title=key?'Pin a theme to this notebook':'Open a saved Drive or GitHub notebook to pin a theme.';
+    $('pin').disabled=changingPins||!Bridge.connected()||(state.pinConsent&&!key);
+    $('pin').checked=state.pinConsent&&!!state.pins[key];
+    $('pin').title=!state.pinConsent?'Pin a theme after reviewing local data use.':key?'Pin a theme to this notebook':'Open a recognized Colab notebook to pin a theme.';
+    $('pin-controls').hidden=!state.pinConsent;
+    $('revoke-pins').disabled=changingPins;
     for(const id of ['auto','output','live'])$(id).checked=state[id];
     if(page==='editor')fillLists();
     for(const id of ['font','spacing','intensity','profile','light','dark'])selectValue($(id),state[id]);
@@ -157,7 +161,41 @@
   }
   let needsCheck=false;
   $('enabled').onchange=()=>commit({kind:'power',value:$('enabled').checked});
-  $('pin').onchange=()=>commit($('pin').checked?{kind:'choose',key,id:chosen().id}:{kind:'unpin',key});
+  const consent=$('pin-consent');
+  $('pin').onchange=()=>{
+    if(changingPins)return;
+    if(!state.pinConsent){
+      $('pin').checked=false;
+      consent.showModal();
+      return;
+    }
+    if(!key)return;
+    return commit($('pin').checked?{kind:'choose',key,id:chosen().id}:{kind:'unpin',key});
+  };
+  $('decline-pins').onclick=()=>consent.close();
+  $('allow-pins').onclick=async()=>{
+    consent.close();
+    if(changingPins)return;
+    changingPins=true;sync();
+    try{
+      // Do not request a notebook key until the background has persisted consent.
+      if(await commit({kind:'pin-consent',value:true})){
+        key=await Bridge.connect(true).catch(()=>'');
+        if(key&&state.pinConsent)await commit({kind:'choose',key,id:chosen().id});
+        else notice('Open a recognized Colab notebook to pin a theme.',true);
+      }
+    }finally{changingPins=false;sync();}
+  };
+  $('revoke-pins').onclick=async()=>{
+    if(changingPins)return;
+    changingPins=true;sync();
+    try{
+      if(await commit({kind:'pin-consent',value:false})){
+        key='';
+        notice('Notebook pins disabled and saved pins deleted.');
+      }
+    }finally{changingPins=false;sync();}
+  };
   for(const id of ['live','output','auto','profile','font','spacing','intensity','light','dark']){
     $(id).onchange=()=>{
       const value=typeof state[id]==='boolean'?$(id).checked:$(id).value;

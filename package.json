@@ -1,6 +1,6 @@
 {
   "name": "palette-for-colab",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Local themes and syntax colors for Google Colab in Chromium browsers.",
   "private": true,
   "license": "MIT",

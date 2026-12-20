@@ -7,7 +7,7 @@ The automated suite uses a simulated DOM and browser APIs. It covers the theme c
 1. Open a copy of [the sample notebook](../tests/Palette-Check.ipynb) in Colab. Use a CPU runtime and run all cells. Compare Parchment and Iris with both native Colab modes. Inspect the progress value of 67, the load report, colored error text, table and plot.
 2. Keep zoom, viewport and native mode fixed. Warm up each configuration and make five comparable passes through the long cells with Palette off, version 2.3 and version 3.0. Use only one build at once. Check for flashes and compare frame times, long frames and style recalculation in browser performance traces.
 3. Edit a cell, select several lines including comments, use completion and find, and scroll out and back. Check the caret after changing fonts. Toggle output styling and verify the table, widget value, plot and editor background.
-4. Open two different notebooks. Pin one, change system appearance and preview an unsaved theme in the other. Close the popup. Rapidly choose two themes and switch Off, then reopen. Check that the selected theme is retained and power stays off.
+4. Open two different notebooks. Before pinning, cancel the consent prompt and confirm global themes still work. Open it again, accept, pin one, change system appearance and preview an unsaved theme in the other. Close the popup. Rapidly choose two themes and switch Off, then reopen. Check that the selected theme is retained and power stays off. In Editor, disable notebook pins and delete all saved pins. Reopen both notebooks and verify that they follow the global theme and that pinning again requests consent.
 
 ## Optional comparisons
 

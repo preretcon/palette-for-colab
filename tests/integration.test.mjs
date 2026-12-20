@@ -4,7 +4,7 @@ import {harness,setting,Prefs,tick} from './harness.mjs';
 test('installation, already-open tabs, one sheet across changes, navigation and native mode',async()=>{
   const h=harness({current:setting('Iris')});const t=h.tab();
   await h.install();t.start();
-  assert.equal(h.db.current.schema,3);assert.equal(t.listeners,1);
+  assert.equal(h.db.current.schema,4);assert.equal(t.listeners,1);
   assert.equal((await t.check()).state,'verified');assert.deepEqual(h.calls,['insert1']);
   const root=t.document.documentElement;
   const before=root.style.getPropertyValue('--pfc-token5');
@@ -68,7 +68,8 @@ test('two tabs, device preferences, pins, navigation, frame handshake, previews 
   const h=harness({current:setting('Iris')});const a=h.tab('/drive/first'),b=h.tab('/drive/second');
   a.start();b.start();await Promise.all([a.check(),b.check()]);
   await h.edit({kind:'prefs',patch:{auto:true}});
-  await h.edit({kind:'choose',id:'Nord',key:await Prefs.key('/drive/first')});
+  await h.edit({kind:'pin-consent',value:true});
+  await h.edit({kind:'choose',id:'Nord',key:await Prefs.key('/drive/first',true)});
   const nord=setting('Nord').colors.bg;
   await a.check();await b.check();assert.equal(a.bg(),nord);assert.equal(b.bg(),'#fbf4e5');
   for(const t of [a,b]){t.system.matches=true;t.system.fire();await t.check();}
@@ -132,4 +133,38 @@ test('unsupported typed CSS properties keep the native font and still apply them
   assert.equal((await t.check()).state,'verified');
   assert.equal(t.bg(),'#201f35');
   assert(!t.document.documentElement.hasAttribute('data-pfc-font'));
+});
+
+test('no URL reads or hashes before opt-in; revoke clears all keys and stops route processing',async()=>{
+  const first=await Prefs.key('/drive/first',true);
+  const old={...setting('Iris'),schema:3,pins:{[first]:'Nord'}};
+  const h=harness({current:old,saved:['Iris']});
+  const t=h.tab('/drive/first');const bridge=h.bridge();
+  t.start();await t.check();
+  assert.equal(t.bg(),'#201f35');
+  h.withheld=true;assert.equal(await bridge.connect(),'');assert.equal(bridge.connected(),false);
+  h.withheld=false;assert.equal(await bridge.connect(),'');assert.equal(bridge.connected(),true);
+  assert.equal(await bridge.connect(true),''); // Cannot bypass stored consent.
+  t.location.pathname='/drive/next';t.navigate();await t.check();
+  assert.equal(h.pathReads,0);assert.equal(h.tabURLReads,0);assert.equal(h.digests,0);
+  await h.install();
+  assert.deepEqual(h.db.current.pins,{});
+  assert.equal(h.db.current.pinConsent,false);
+  assert.equal((await h.edit({kind:'choose',id:'Nord',key:first})).ok,false);
+  await h.edit({kind:'pin-consent',value:true});await t.check();
+  assert.equal(h.pathReads,0);assert.equal(h.digests,0); // No pins yet.
+  assert.equal(await bridge.connect(true),first);
+  assert.equal(h.tabURLReads,1);assert.equal(h.digests,1);
+  t.location.pathname='/drive/first';
+  await h.edit({kind:'choose',id:'Nord',key:first});await t.check();
+  assert.equal(t.bg(),setting('Nord').colors.bg);
+  assert(h.pathReads>0);assert(h.digests>1);
+  await h.edit({kind:'pin-consent',value:false});await t.check();
+  assert.deepEqual(h.db.current.pins,{});
+  assert.equal(t.bg(),'#201f35');
+  const {pathReads,digests,tabURLReads}=h;
+  t.location.pathname='/drive/other';t.navigate();await t.check(true);
+  assert.equal(await bridge.connect(true),'');
+  assert.equal(h.pathReads,pathReads);assert.equal(h.digests,digests);assert.equal(h.tabURLReads,tabURLReads);
+  assert.equal(h.db.saved[0],'Iris');
 });

@@ -112,15 +112,16 @@ test('v2 migration preserves imports, favorites and power, refreshes built-in co
   assert.equal(Prefs.encode(s,catalog).colors.bg,catalog[0].colors.bg);
   assert.equal(s.saved.length,2);
   assert.equal(s.imports.length,1);
-  const a=await Prefs.key('/drive/abc');
-  assert.equal(a,await Prefs.key('/u/2/drive/abc/'));
-  assert.notEqual(a,await Prefs.key('/drive/xyz'));
-  assert.equal(await Prefs.key('/'),'');
+  const a=await Prefs.key('/drive/abc',true);
+  assert.equal(a,await Prefs.key('/u/2/drive/abc/',true));
+  assert.notEqual(a,await Prefs.key('/drive/xyz',true));
+  assert.equal(await Prefs.key('/',true),'');
   assert.equal(a.length,64);
+  s=Prefs.reduce(s,{kind:'pin-consent',value:true},catalog);
   s=Prefs.reduce(s,{kind:'choose',key:a,id:'custom-abc'},catalog);
   s=Prefs.reduce(s,{kind:'prefs',patch:{dark:'custom-abc',auto:true}},catalog);
   const db=Prefs.encode(s,catalog);
-  assert.equal(db.schema,3);assert(!JSON.stringify(db).includes('/drive/'));
+  assert.equal(db.schema,4);assert(!JSON.stringify(db).includes('/drive/'));
   assert.equal(Prefs.selected(s,a,false),'custom-abc');
   assert.equal(Prefs.selected(s,'',false),'Parchment');
   s=Prefs.reduce(s,{kind:'delete',id:'custom-abc'},catalog);
@@ -158,4 +159,31 @@ test('the generated notebook wrapper explicitly enables strict mode', () => {
   );
   vm.runInNewContext(probe, context);
   assert.equal(context.strict, true);
+});
+
+
+test('notebook identifiers, migration and storage are gated by explicit consent', async()=>{
+  const id=await Prefs.key('/drive/abc',true);
+  assert.equal(await Prefs.key('/drive/abc'),'');
+  assert.equal(await Prefs.key('/drive/abc',false),'');
+  // No path processing or cryptography is possible when consent is absent.
+  assert.equal(await Prefs.key({replace(){throw Error('URL accessed without consent');}},false),'');
+  const old={current:{schema:3,id:'Iris',enabled:true,pins:{[id]:'Nord'}},saved:['Nord']};
+  let s=Prefs.read(old,catalog);
+  assert.equal(s.pinConsent,false);
+  assert.equal(Object.keys(s.pins).length,0);
+  assert.equal(Prefs.selected({...s,pins:old.current.pins},id,false),'Iris');
+  assert.throws(()=>Prefs.reduce(s,{kind:'choose',id:'Nord',key:id},catalog),/Allow notebook pins/);
+  assert.equal(Prefs.reduce(s,{kind:'prefs',patch:{pinConsent:true}},catalog).pinConsent,false);
+  assert.equal(Prefs.encode({...s,pins:old.current.pins},catalog).pinConsent,false);
+  assert.equal(Object.keys(Prefs.encode({...s,pins:old.current.pins},catalog).pins).length,0);
+  s=Prefs.reduce(s,{kind:'pin-consent',value:true},catalog);
+  s=Prefs.reduce(s,{kind:'choose',id:'Nord',key:id},catalog);
+  assert.equal(Prefs.selected(s,id,false),'Nord');
+  s=Prefs.reduce(s,{kind:'pin-consent',value:false},catalog);
+  assert.equal(s.pinConsent,false);
+  assert.equal(Object.keys(s.pins).length,0);
+  assert.equal(s.id,'Iris');
+  assert.equal(s.saved[0],'Nord');
+  assert.equal(Prefs.selected(s,id,false),'Iris');
 });

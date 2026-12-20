@@ -22,7 +22,8 @@ for(const option of ['day','night'])byId(option).onclick=()=>{
   demoSystem.events.forEach(f=>f());paintSample();
 };
 const Bridge={
-  connect:async()=>demoKey,
+  connect:async allowPins=>allowPins&&savedState.pinConsent?demoKey:'',
+  connected:()=>true,
   load:async()=>({current:Prefs.encode(savedState,catalog),imports:savedState.imports,saved:savedState.saved}),
   edit:async action=>{
     savedState=Prefs.reduce(savedState,action,catalog);paintSample();

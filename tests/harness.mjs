@@ -10,7 +10,8 @@ export const host='https://colab.research.google.com',popup='chrome-extension://
 export const setting=(id,enabled=true)=>({id,enabled,colors:catalog.find(t=>t.id===id).colors});
 export function harness(db={}){
   const storage=new Set(),tabs=new Map(),calls=[],active=new Set(),events=[];
-  const h={db,tabs,calls,active,events};
+  const h={db,tabs,calls,active,events,digests:0,pathReads:0,tabURLReads:0};
+  const trackedCrypto={subtle:{digest:(...args)=>{h.digests++;return crypto.subtle.digest(...args);}},randomUUID:()=>crypto.randomUUID()};
   const local={
     get:async()=>structuredClone(db),
     set:async delta=>{
@@ -33,7 +34,7 @@ export function harness(db={}){
       executeScript:async spec=>{if(h.deny)throw Error('No access');tabs.get(spec.target.tabId).start();}
     },
     tabs:{
-      query:async()=>[...tabs.values()].map(({sender})=>({id:sender.tab.id,url:sender.url})),
+      query:async()=>[...tabs.values()].map(({sender})=>h.withheld?{id:sender.tab.id}:({id:sender.tab.id,get url(){h.tabURLReads++;return sender.url;}})),
       sendMessage:async(id,msg,opts)=>{
         if(msg.kind==='pfc-output'){events.push([id,msg.colors?.bg]);return {ok:true};}
         if(msg.kind==='pfc-sample-output')return h.sample||null;
@@ -48,13 +49,14 @@ export function harness(db={}){
   });
   h.edit=action=>h.send({kind:'pfc-edit',action});
   h.bridge=()=>vm.runInNewContext(lib+'\n'+read('connection.js')+'\n;Bridge',{
-    chrome:{...chrome,runtime:{...chrome.runtime,sendMessage:msg=>h.send(msg)}},crypto,TextEncoder,URL,window:{addEventListener(){}}});
+    chrome:{...chrome,runtime:{...chrome.runtime,sendMessage:msg=>h.send(msg)}},crypto:trackedCrypto,TextEncoder,URL,window:{addEventListener(){}}});
   h.tab=(path='/drive/test',html='<div class="notebook-content"><div class="monaco-editor"><div class="view-lines"></div></div></div>')=>{
     const id=tabs.size+1;
     const sender={url:host+path,id:'test',frameId:0,tab:{id},documentId:'doc'+id};
     const {document,HTMLElement}=parseHTML('<html theme="light"><body>'+html+'</body></html>');
     const system={matches:false,addEventListener:(_,fn)=>system.fire=fn};
-    const t={sender,document,id,system,location:{pathname:path},listeners:0};
+    let pathname=path;
+    const t={sender,document,id,system,location:{get pathname(){h.pathReads++;return pathname;},set pathname(v){pathname=v;}},listeners:0};
     tabs.set(id,t);
     document.adoptedStyleSheets=[];
     const observers=[];
@@ -75,7 +77,7 @@ export function harness(db={}){
       const rgb=on&&color?'rgb('+color.slice(1).match(/../g).map(c=>parseInt(c,16)).join(', ')+')':'white';
       return {backgroundColor:el.classList.contains('bad')?'red':rgb};
     };
-    const context=vm.createContext({document,location:t.location,innerWidth:900,innerHeight:900,crypto,TextEncoder,
+    const context=vm.createContext({document,location:t.location,innerWidth:900,innerHeight:900,crypto:trackedCrypto,TextEncoder,
       getComputedStyle,matchMedia:()=>system,MutationObserver:Observer,CSSStyleSheet:Sheet,console,
       navigation:{addEventListener:(_,fn)=>t.navigate=fn},setTimeout:fn=>setImmediate(fn),
       chrome:{storage:{local,onChanged:{addListener:f=>storage.add(f)}},runtime:{

@@ -289,27 +289,46 @@
     return chain;
   }
 
-  let routing;
+  let routing = Promise.resolve();
 
-  async function navigate() {
+  // URL-derived notebook identifiers are optional. Without explicit consent
+  // and at least one saved pin, do not inspect the current notebook path.
+  function tracksNotebook() {
+    return model?.pinConsent === true && Object.keys(model.pins || {}).length > 0;
+  }
+
+  async function navigate(path) {
     const serial = ++routeSerial;
-    route = location.pathname;
-    const id = await Prefs.key(route);
-    if (serial !== routeSerial) return;
-    notebook = id;
+    route = path;
+    notebook = '';
     preview = null;
     profileHint = null;
+    const id = path ? await Prefs.key(path, tracksNotebook()) : '';
+    if (serial !== routeSerial) return;
+    notebook = id;
     await schedule();
   }
 
-  function routeChanged() {
-    if (location.pathname !== route) routing = navigate();
+  function routeChanged(reset = false) {
+    const path = tracksNotebook() ? location.pathname : '';
+    if (path !== route || reset) routing = navigate(path);
     return routing;
   }
 
-  globalThis.navigation?.addEventListener('currententrychange', routeChanged);
-  globalThis.addEventListener?.('popstate', routeChanged);
-  globalThis.addEventListener?.('pageshow', routeChanged);
+  function navigationEvent() {
+    // Drop transient previews on navigation even if notebook pins are off.
+    return routeChanged(!tracksNotebook());
+  }
+
+  async function setModel(next) {
+    model = next;
+    await routeChanged();
+    await schedule();
+  }
+
+  globalThis.navigation?.addEventListener('currententrychange', navigationEvent);
+  globalThis.addEventListener?.('popstate', navigationEvent);
+  globalThis.addEventListener?.('pageshow', navigationEvent);
   system.addEventListener('change', () => schedule());
   // Sample visible editor surfaces only when the popup asks for verification.
   function visibleSample(selector, expected, clip) {
@@ -393,17 +412,15 @@
   async function reload() {
     const serial = ++storageSerial;
     const db = await chrome.storage.local.get('current');
-    if (serial === storageSerial) model = db.current;
+    if (serial === storageSerial) await setModel(db.current);
     await schedule(true);
   }
 
-  routing = navigate();
-  const init = Promise.all([
-    routing,
-    chrome.storage.local.get('current').then((db) => {
-      if (!storageSerial) model = db.current;
-    })
-  ]).then(() => schedule());
+  const init = chrome.storage.local.get('current').then(async (db) => {
+    if (!storageSerial) await setModel(db.current);
+    else await routing;
+    await schedule();
+  });
   if (!page()) {
     const rootObserver = new MutationObserver(() => {
       if (page()) {
@@ -426,8 +443,7 @@
   chrome.storage.onChanged.addListener((delta, area) => {
     if (area !== 'local' || !delta.current) return;
     storageSerial++;
-    model = delta.current.newValue;
-    schedule();
+    void setModel(delta.current.newValue);
   });
 
   chrome.runtime.onConnect.addListener((port) => {
@@ -458,7 +474,7 @@
     if (sender.id !== chrome.runtime.id) return;
     if (msg?.kind === 'pfc-frame-query') {
       init
-        .then(routeChanged)
+        .then(() => routeChanged())
         .then(() => chain)
         .then(() => reply({ ok: true, colors: active?.look.output ? active.colors : null }))
         .catch(() => reply({ ok: false }));

@@ -187,14 +187,15 @@ const Prefs=(()=>{
     }
     return prefs;
   }
-  async function key(path){
+  async function key(path,consent){
+    if(consent!==true)return '';
     const canonical=path.replace(/^\/u\/\d+\//,'/').replace(/\/+$/,'');
     if(!/^\/(drive|github|gist|notebooks)\/.+/.test(canonical))return '';
     const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
     return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
   }
   function selected(state,key,dark){
-    return state.pins?.[key] || (state.auto ? (dark?state.dark:state.light) : state.id);
+    return (state.pinConsent===true&&state.pins?.[key]) || (state.auto ? (dark?state.dark:state.light) : state.id);
   }
   function read(db,catalog){
     const old=db.current||{};
@@ -209,14 +210,18 @@ const Prefs=(()=>{
     const prefs=clean(old);
     if(!ids.has(prefs.light)) prefs.light=defaults.light;
     if(!ids.has(prefs.dark)) prefs.dark=defaults.dark;
-    const pins=Object.fromEntries(Object.entries(old.pins||{}).filter(([k,v])=>validKey(k)&&ids.has(v)));
+    // Older versions had no explicit consent. Discard only their notebook pins.
+    const pinConsent=old.pinConsent===true;
+    const pins=pinConsent?Object.fromEntries(Object.entries(old.pins||{}).filter(([k,v])=>validKey(k)&&ids.has(v))):{};
     return {...prefs,enabled:old.enabled===true,id:ids.has(old.id)?old.id:catalog[0].id,
-      pins,imports:custom,saved:(Array.isArray(db.saved)?db.saved:[]).filter(id=>ids.has(id))};
+      pinConsent,pins,imports:custom,saved:(Array.isArray(db.saved)?db.saved:[]).filter(id=>ids.has(id))};
   }
   function encode(s,catalog){
-    const ids=new Set([s.id,s.light,s.dark,...Object.values(s.pins)]);
+    const pinConsent=s.pinConsent===true;
+    const pins=pinConsent?s.pins:{};
+    const ids=new Set([s.id,s.light,s.dark,...Object.values(pins)]);
     const colors=Object.fromEntries([...catalog,...s.imports].filter(t=>ids.has(t.id)).map(t=>[t.id,t.colors]));
-    return {schema:3,enabled:s.enabled,id:s.id,colors:colors[s.id],palettes:colors,pins:s.pins,...clean(s)};
+    return {schema:4,enabled:s.enabled,id:s.id,colors:colors[s.id],palettes:colors,pinConsent,pins,...clean(s)};
   }
   function resolve(s,key,dark){
     if (!s?.enabled) return null;
@@ -224,11 +229,14 @@ const Prefs=(()=>{
     return {colors:Palette.normalize(s.palettes?.[id]||s.colors),look:clean(s)};
   }
   function reduce(state,action,catalog){
-    const s={...state,pins:{...state.pins}};
+    const s={...state,pins:state.pinConsent===true?{...state.pins}:{}};
     const known=id=>catalog.some(t=>t.id===id)||s.imports.some(t=>t.id===id);
     const pick=id=>{
       if(!known(id))throw Error('Choose an available theme.');
-      if(validKey(action.key)) s.pins[action.key]=id;
+      if(action.key){
+        if(s.pinConsent!==true || !validKey(action.key))throw Error('Allow notebook pins before saving a notebook theme.');
+        s.pins[action.key]=id;
+      }
       else {s.id=id;s.auto=false;}
       s.enabled=true;
     };
@@ -236,6 +244,11 @@ const Prefs=(()=>{
       case 'choose':pick(action.id);break;
       case 'power':s.enabled=!!action.value;break;
       case 'unpin':delete s.pins[action.key];break;
+      case 'pin-consent':
+        if(typeof action.value!=='boolean')throw Error('Choose whether to allow notebook pins.');
+        s.pinConsent=action.value;
+        if(!s.pinConsent)s.pins={};
+        break;
       case 'favorite':
         if(known(action.id))s.saved=action.value?[...new Set([...s.saved,action.id])]:s.saved.filter(x=>x!==action.id);
         break;
@@ -787,27 +800,46 @@ function notebookStyles(value,nativeDark,look={}){
     return chain;
   }
 
-  let routing;
+  let routing = Promise.resolve();
 
-  async function navigate() {
+  // URL-derived notebook identifiers are optional. Without explicit consent
+  // and at least one saved pin, do not inspect the current notebook path.
+  function tracksNotebook() {
+    return model?.pinConsent === true && Object.keys(model.pins || {}).length > 0;
+  }
+
+  async function navigate(path) {
     const serial = ++routeSerial;
-    route = location.pathname;
-    const id = await Prefs.key(route);
-    if (serial !== routeSerial) return;
-    notebook = id;
+    route = path;
+    notebook = '';
     preview = null;
     profileHint = null;
+    const id = path ? await Prefs.key(path, tracksNotebook()) : '';
+    if (serial !== routeSerial) return;
+    notebook = id;
     await schedule();
   }
 
-  function routeChanged() {
-    if (location.pathname !== route) routing = navigate();
+  function routeChanged(reset = false) {
+    const path = tracksNotebook() ? location.pathname : '';
+    if (path !== route || reset) routing = navigate(path);
     return routing;
   }
 
-  globalThis.navigation?.addEventListener('currententrychange', routeChanged);
-  globalThis.addEventListener?.('popstate', routeChanged);
-  globalThis.addEventListener?.('pageshow', routeChanged);
+  function navigationEvent() {
+    // Drop transient previews on navigation even if notebook pins are off.
+    return routeChanged(!tracksNotebook());
+  }
+
+  async function setModel(next) {
+    model = next;
+    await routeChanged();
+    await schedule();
+  }
+
+  globalThis.navigation?.addEventListener('currententrychange', navigationEvent);
+  globalThis.addEventListener?.('popstate', navigationEvent);
+  globalThis.addEventListener?.('pageshow', navigationEvent);
   system.addEventListener('change', () => schedule());
   // Sample visible editor surfaces only when the popup asks for verification.
   function visibleSample(selector, expected, clip) {
@@ -891,17 +923,15 @@ function notebookStyles(value,nativeDark,look={}){
   async function reload() {
     const serial = ++storageSerial;
     const db = await chrome.storage.local.get('current');
-    if (serial === storageSerial) model = db.current;
+    if (serial === storageSerial) await setModel(db.current);
     await schedule(true);
   }
 
-  routing = navigate();
-  const init = Promise.all([
-    routing,
-    chrome.storage.local.get('current').then((db) => {
-      if (!storageSerial) model = db.current;
-    })
-  ]).then(() => schedule());
+  const init = chrome.storage.local.get('current').then(async (db) => {
+    if (!storageSerial) await setModel(db.current);
+    else await routing;
+    await schedule();
+  });
   if (!page()) {
     const rootObserver = new MutationObserver(() => {
       if (page()) {
@@ -924,8 +954,7 @@ function notebookStyles(value,nativeDark,look={}){
   chrome.storage.onChanged.addListener((delta, area) => {
     if (area !== 'local' || !delta.current) return;
     storageSerial++;
-    model = delta.current.newValue;
-    schedule();
+    void setModel(delta.current.newValue);
   });
 
   chrome.runtime.onConnect.addListener((port) => {
@@ -956,7 +985,7 @@ function notebookStyles(value,nativeDark,look={}){
     if (sender.id !== chrome.runtime.id) return;
     if (msg?.kind === 'pfc-frame-query') {
       init
-        .then(routeChanged)
+        .then(() => routeChanged())
         .then(() => chain)
         .then(() => reply({ ok: true, colors: active?.look.output ? active.colors : null }))
         .catch(() => reply({ ok: false }));
