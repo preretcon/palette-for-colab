@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Palette for Colab",
-  "description": "Local Colab themes with live preview, custom syntax colors, notebook pins and automatic light and dark themes.",
-  "version": "3.0.2",
+  "name": "Palette – Custom Themes for Google Colab",
+  "description": "Customize Google Colab with 56 themes, adjustable syntax colors, local fonts and notebook-specific settings.",
+  "version": "3.0.3",
   "minimum_chrome_version": "111",
   "permissions": [
     "storage",

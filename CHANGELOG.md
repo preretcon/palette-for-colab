@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.3
+
+- Update the Chrome Web Store display name to Palette – Custom Themes for Google Colab and clarify the short description.
+- No changes to runtime behavior, permissions or data handling.
+
 ## 3.0.2
 
 - Require affirmative consent before processing notebook URL paths for notebook-specific themes.
